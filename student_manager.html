@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Student Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-icon">🎓</div>
+      <div class="logo-title">StudentDB</div>
+      <div class="logo-sub">MongoDB + Python</div>
+    </div>
+    <nav>
+      <div class="nav-item active" onclick="showPage('dashboard')">
+        <span class="nav-icon">◈</span> Dashboard
+      </div>
+      <div class="nav-item" onclick="showPage('add')">
+        <span class="nav-icon">＋</span> Add Student
+      </div>
+      <div class="nav-item" onclick="showPage('view')">
+        <span class="nav-icon">≡</span> View Students
+      </div>
+      <div class="nav-item" onclick="showPage('update')">
+        <span class="nav-icon">✎</span> Update Marks
+      </div>
+      <div class="nav-item" onclick="showPage('delete')">
+        <span class="nav-icon">⌫</span> Delete Record
+      </div>
+      <div class="nav-item" onclick="showPage('code')">
+        <span class="nav-icon">⌘</span> Python Code
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="db-status"><div class="dot"></div> school_db · local</div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main">
+
+    <!-- Dashboard -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div class="page-title">Dashboard</div>
+        <div class="page-sub">Live overview of student records</div>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div class="card">
+        <div class="section-title">Recent Students</div>
+        <div class="table-wrap"><table id="dash-table">
+          <thead><tr><th>ID</th><th>Name</th><th>Course</th><th>Marks</th><th>Grade</th></tr></thead>
+          <tbody id="dash-tbody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- Add Student -->
+    <div class="page" id="page-add">
+      <div class="page-header">
+        <div class="page-title">Add Student</div>
+        <div class="page-sub">Insert a new record into MongoDB</div>
+      </div>
+      <div class="card">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Student ID</label>
+            <input id="add-id" placeholder="e.g. STU001"/>
+          </div>
+          <div class="form-group">
+            <label>Full Name</label>
+            <input id="add-name" placeholder="e.g. Aarav Shah"/>
+          </div>
+          <div class="form-group">
+            <label>Course</label>
+            <input id="add-course" placeholder="e.g. Computer Science"/>
+          </div>
+          <div class="form-group">
+            <label>Marks (0 – 100)</label>
+            <input id="add-marks" type="number" min="0" max="100" placeholder="e.g. 85"/>
+          </div>
+          <div class="form-group full" style="flex-direction:row;gap:10px;margin-top:4px;">
+            <button class="btn btn-primary" onclick="addStudent()">＋ Add Student</button>
+            <button class="btn btn-ghost" onclick="clearAdd()">Clear</button>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="background:transparent;border-style:dashed;">
+        <div class="section-title">Python Equivalent</div>
+        <div class="terminal">
+<span class="cmt"># pymongo insert</span>
+student = {
+  <span class="str">"student_id"</span>: <span class="str">"STU001"</span>,
+  <span class="str">"name"</span>:       <span class="str">"Aarav Shah"</span>,
+  <span class="str">"course"</span>:     <span class="str">"Computer Science"</span>,
+  <span class="str">"marks"</span>:      <span class="kw">85</span>,
+  <span class="str">"grade"</span>:      <span class="str">"A"</span>
+}
+db[<span class="str">"students"</span>].insert_one(student)
+<span class="ok"># → InsertOneResult acknowledged</span></div>
+      </div>
+    </div>
+
+    <!-- View Students -->
+    <div class="page" id="page-view">
+      <div class="page-header">
+        <div class="page-title">View Students</div>
+        <div class="page-sub">All records from the students collection</div>
+      </div>
+      <div class="card">
+        <div class="table-wrap"><table>
+          <thead><tr><th>ID</th><th>Name</th><th>Course</th><th>Marks</th><th>Grade</th><th>Added On</th><th></th></tr></thead>
+          <tbody id="view-tbody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- Update Marks -->
+    <div class="page" id="page-update">
+      <div class="page-header">
+        <div class="page-title">Update Marks</div>
+        <div class="page-sub">Edit a student's marks and recalculate grade</div>
+      </div>
+      <div class="card">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Student ID</label>
+            <input id="upd-id" placeholder="Enter student ID" oninput="prefillUpdate()"/>
+          </div>
+          <div class="form-group">
+            <label>Current Marks</label>
+            <input id="upd-current" readonly placeholder="—" style="opacity:.5;"/>
+          </div>
+          <div class="form-group">
+            <label>New Marks (0 – 100)</label>
+            <input id="upd-marks" type="number" min="0" max="100" placeholder="Enter new marks"/>
+          </div>
+          <div class="form-group" style="justify-content:flex-end;">
+            <label>&nbsp;</label>
+            <button class="btn btn-primary" onclick="updateMarks()">✎ Update Marks</button>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="background:transparent;border-style:dashed;">
+        <div class="section-title">Python Equivalent</div>
+        <div class="terminal">
+db[<span class="str">"students"</span>].update_one(
+  { <span class="str">"student_id"</span>: <span class="str">"STU001"</span> },
+  { <span class="str">"$set"</span>: { <span class="str">"marks"</span>: <span class="kw">92</span>, <span class="str">"grade"</span>: <span class="str">"A+"</span> } }
+)
+<span class="ok"># → UpdateResult modified_count=1</span></div>
+      </div>
+    </div>
+
+    <!-- Delete -->
+    <div class="page" id="page-delete">
+      <div class="page-header">
+        <div class="page-title">Delete Record</div>
+        <div class="page-sub">Permanently remove a student from the database</div>
+      </div>
+      <div class="card">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Student ID</label>
+            <input id="del-id" placeholder="Enter student ID" oninput="prefillDelete()"/>
+          </div>
+          <div class="form-group" style="justify-content:flex-end;">
+            <label>&nbsp;</label>
+            <button class="btn btn-danger" onclick="openDeleteModal()">⌫ Delete Record</button>
+          </div>
+          <div class="form-group full" id="del-preview" style="display:none;">
+            <div style="background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.2);border-radius:8px;padding:14px 16px;font-size:13px;">
+              <span style="color:var(--muted);">Found: </span><span id="del-name" style="color:var(--text);font-weight:600;"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="background:transparent;border-style:dashed;">
+        <div class="section-title">Python Equivalent</div>
+        <div class="terminal">
+db[<span class="str">"students"</span>].delete_one(
+  { <span class="str">"student_id"</span>: <span class="str">"STU001"</span> }
+)
+<span class="ok"># → DeleteResult deleted_count=1</span></div>
+      </div>
+    </div>
+
+    <!-- Python Code -->
+    <div class="page" id="page-code">
+      <div class="page-header">
+        <div class="page-title">Python Source</div>
+        <div class="page-sub">Full menu-driven app — student_manager.py</div>
+      </div>
+      <div class="card">
+        <div class="terminal" style="line-height:1.7;font-size:11.5px;white-space:pre-wrap;">
+<span class="kw">from</span> pymongo <span class="kw">import</span> MongoClient
+<span class="kw">from</span> pymongo.errors <span class="kw">import</span> ConnectionFailure, DuplicateKeyError
+<span class="kw">from</span> datetime <span class="kw">import</span> datetime
+
+<span class="cmt"># ── Connect ────────────────────────────</span>
+<span class="kw">def</span> <span class="cmd">get_db</span>():
+    client = MongoClient(<span class="str">"mongodb://localhost:27017/"</span>)
+    db = client[<span class="str">"school_db"</span>]
+    db[<span class="str">"students"</span>].create_index(<span class="str">"student_id"</span>, unique=<span class="kw">True</span>)
+    <span class="kw">return</span> db
+
+<span class="cmt"># ── Add ────────────────────────────────</span>
+<span class="kw">def</span> <span class="cmd">add_student</span>(db):
+    student = {
+        <span class="str">"student_id"</span> : input(<span class="str">"Student ID: "</span>),
+        <span class="str">"name"</span>       : input(<span class="str">"Name: "</span>),
+        <span class="str">"course"</span>     : input(<span class="str">"Course: "</span>),
+        <span class="str">"marks"</span>      : <span class="kw">float</span>(input(<span class="str">"Marks: "</span>)),
+    }
+    student[<span class="str">"grade"</span>] = compute_grade(student[<span class="str">"marks"</span>])
+    db[<span class="str">"students"</span>].insert_one(student)
+
+<span class="cmt"># ── View ───────────────────────────────</span>
+<span class="kw">def</span> <span class="cmd">view_students</span>(db):
+    <span class="kw">for</span> s <span class="kw">in</span> db[<span class="str">"students"</span>].find({}, {<span class="str">"_id"</span>: <span class="kw">0</span>}):
+        <span class="kw">print</span>(s)
+
+<span class="cmt"># ── Update ─────────────────────────────</span>
+<span class="kw">def</span> <span class="cmd">update_marks</span>(db):
+    sid   = input(<span class="str">"Student ID: "</span>)
+    marks = <span class="kw">float</span>(input(<span class="str">"New Marks: "</span>))
+    db[<span class="str">"students"</span>].update_one(
+        {<span class="str">"student_id"</span>: sid},
+        {<span class="str">"$set"</span>: {<span class="str">"marks"</span>: marks, <span class="str">"grade"</span>: compute_grade(marks)}}
+    )
+
+<span class="cmt"># ── Delete ─────────────────────────────</span>
+<span class="kw">def</span> <span class="cmd">delete_student</span>(db):
+    sid = input(<span class="str">"Student ID: "</span>)
+    db[<span class="str">"students"</span>].delete_one({<span class="str">"student_id"</span>: sid})
+
+<span class="cmt"># ── Grade helper ───────────────────────</span>
+<span class="kw">def</span> <span class="cmd">compute_grade</span>(m):
+    <span class="kw">return</span> <span class="str">"A+"</span> <span class="kw">if</span> m>=<span class="kw">90</span> <span class="kw">else</span> <span class="str">"A"</span> <span class="kw">if</span> m>=<span class="kw">80</span> <span class="kw">else</span> \
+           <span class="str">"B"</span>  <span class="kw">if</span> m>=<span class="kw">70</span> <span class="kw">else</span> <span class="str">"C"</span> <span class="kw">if</span> m>=<span class="kw">60</span> <span class="kw">else</span> \
+           <span class="str">"D"</span>  <span class="kw">if</span> m>=<span class="kw">50</span> <span class="kw">else</span> <span class="str">"F"</span>
+
+<span class="cmt"># ── Menu ───────────────────────────────</span>
+<span class="kw">def</span> <span class="cmd">main</span>():
+    db = get_db()
+    <span class="kw">while True</span>:
+        <span class="kw">print</span>(<span class="str">"\n1.Add  2.View  3.Update  4.Delete  5.Exit"</span>)
+        c = input(<span class="str">"Choice: "</span>)
+        <span class="kw">if</span>   c==<span class="str">"1"</span>: add_student(db)
+        <span class="kw">elif</span> c==<span class="str">"2"</span>: view_students(db)
+        <span class="kw">elif</span> c==<span class="str">"3"</span>: update_marks(db)
+        <span class="kw">elif</span> c==<span class="str">"4"</span>: delete_student(db)
+        <span class="kw">elif</span> c==<span class="str">"5"</span>: <span class="kw">break</span>
+
+<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>: <span class="cmd">main</span>()</div>
+      </div>
+      <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 16px;font-size:12px;font-family:var(--mono);color:var(--muted);">
+          <span style="color:var(--accent2);">$</span> pip install pymongo
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 16px;font-size:12px;font-family:var(--mono);color:var(--muted);">
+          <span style="color:var(--accent2);">$</span> python student_manager.py
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal-overlay" id="del-modal">
+  <div class="modal">
+    <div class="modal-title">⚠ Confirm Deletion</div>
+    <div style="font-size:13px;color:var(--muted);line-height:1.6;" id="del-modal-msg"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
